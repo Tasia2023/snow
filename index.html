@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>В гостях у Зимы</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff2df;--gold:#ffda8a;--navy:#101c32;--muted:#c0cee1}
+body{margin:0;background:radial-gradient(ellipse at 30% 0%,#233858,#0e1728 73%);color:var(--cream);font:clamp(16px,2.4vw,20px)/1.45 system-ui,sans-serif;min-height:100vh}
+main{width:min(1360px,100%);margin:auto;padding:18px clamp(14px,3vw,42px) 25px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+header:has(button[hidden]){margin-bottom:0}
+h1,h2{font-family:Georgia,serif;line-height:1.04;margin:0;font-weight:700}
+h1{font-size:clamp(36px,7vw,80px);text-shadow:0 3px 22px #080f24}
+h2{font-size:clamp(29px,4vw,49px)}
+p{margin:.5em 0}
+button{font:inherit;font-weight:650;cursor:pointer;border:1px solid #8da3bc80;border-radius:12px;color:var(--cream);background:#263c58;padding:9px 16px;min-height:46px}
+button:hover{background:#38516e}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.83;cursor:default}
+.primary{background:var(--gold);color:#322217;border-color:var(--gold)}
+.primary:hover{background:#ffe5ae}
+[hidden]{display:none!important}
+.picture{position:relative;overflow:hidden;border:1px solid #b2c7df70;border-radius:22px;background:#243955}
+.picture img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
+.home .picture img{width:100%;height:clamp(300px,49vw,560px);object-fit:cover;object-position:center 55%}
+.home-copy{position:absolute;inset:auto 0 0;padding:24px;background:linear-gradient(transparent,#10182df5 46%);text-shadow:0 2px 6px #10172b}
+.home-copy p{margin-bottom:0}
+.room-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.room-grid button{overflow:hidden;text-align:left;padding:0}
+.room-grid img{display:block;width:100%;height:clamp(72px,12vw,145px);object-fit:cover}
+.room-grid strong,.room-grid small{display:block;margin:0 13px}
+.room-grid strong{font-family:Georgia,serif;font-size:1.32em;margin-top:7px}
+.room-grid small{color:#d4e0ed;font-size:.82em;font-weight:400;margin-bottom:9px}
+.sceneTag{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);margin:0;padding:7px 13px;border-radius:9px;background:#111b30ed;color:var(--cream);font:700 clamp(20px,3vw,39px)/1.12 Georgia,serif;border:1px solid #ffda8a70}
+.game{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(14px,3vw,29px);align-items:start}
+.panel{padding:9px 0}
+.progress{color:var(--gold);font-size:.84em;margin:0 0 9px}
+.prompt{font:700 clamp(23px,3.2vw,34px)/1.18 Georgia,serif;margin:16px 0;color:#ffdf9a}
+.options,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.options button{background:#203650;padding:9px 12px;font-size:clamp(17px,2.2vw,23px)}
+.options button[aria-pressed=true]{background:var(--gold);color:#322217}
+.actions{margin-top:13px}
+.feedback{color:#ffe0a6;min-height:2em;font-weight:650}
+.postcard{padding:10px 14px;background:#523d29;color:#fff0d6;border-radius:12px}
+details{margin-top:19px;color:var(--muted)}
+summary{cursor:pointer;width:fit-content}
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bank h3{margin-bottom:6px;color:var(--cream)}
+.bank ul{margin-top:0;padding-left:22px;font-size:.86em}
+
+
+#listen{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px}
+#snowmanPortrait{display:block;width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid #fff4d04d}
+#listen[data-speaking] #snowmanPortrait{outline:2px solid #ffda8a;outline-offset:1px}
+
+.guide{display:flex;align-items:center;gap:12px;padding:8px;margin:12px 0 15px;border:1px solid #ffda8a55;border-radius:16px;background:linear-gradient(125deg,#2c4260,#1a2e49)}
+.guide-body{min-width:0}
+.guide-body strong{font:700 clamp(19px,2vw,24px)/1.1 Georgia,serif;color:#ffdf9a}
+.guide-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.guide #snowmanPortrait{width:clamp(70px,8vw,95px);height:clamp(70px,8vw,95px);object-fit:cover;border-radius:12px;border:1px solid #ffda8a70;flex:none}
+.guide-actions button,.guide #listen{font-size:.78em;min-height:44px;padding:4px 8px}
+.guide[data-speaking] #snowmanPortrait{animation:wake .85s ease-in-out infinite alternate;outline:2px solid #ffda8a;outline-offset:2px}
+@keyframes wake{to{transform:translateY(-3px) rotate(2deg)}}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
+.option-row{display:flex;gap:2px;min-width:0;border:1px solid #8da3bc80;border-radius:12px;overflow:hidden}
+.option-row button{border:0;border-radius:0}
+.option-row button[data-answer]{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.option-row .hear-word{padding:6px;min-inline-size:40px;border-left:1px solid #8da3bc55;font-size:1em}
+.option-row[data-reading]{outline:2px solid #f8cb72;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.guide[data-speaking] #snowmanPortrait{animation:none}}
+.direction-mark{position:absolute;right:5%;top:6%;padding:.08em .28em;background:#142946ed;color:#ffe4a5;border:1px solid #ffe4a580;border-radius:.28em;font:900 clamp(42px,8vw,95px)/1.15 system-ui;box-shadow:0 4px 15px #101c3266}
+.voice-mode{border:1px solid #ffda8a70;border-radius:12px;margin:0;padding:4px 8px 8px;min-width:0;background:#1a2e49}
+.voice-mode legend{font-weight:700;color:#ffdf9a;padding:0 6px}
+.voice-choices{display:flex;flex-wrap:wrap;gap:8px}
+.voice-choices label{display:flex;align-items:center;gap:4px;cursor:pointer;padding:7px 10px;border:1px solid #8da3bc80;border-radius:8px;min-height:44px}
+.voice-choices label:has(input:checked){background:#ffdf9a;color:#142946;border-color:#ffdf9a}
+.voice-choices input{accent-color:#305577}
+
+@media (max-width: 950px) {
+  .game{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .options{grid-template-columns:1fr}
+}
+@media (max-width: 680px) {
+  main{padding:10px 12px 20px}
+  header{gap:8px;margin-bottom:10px}
+  header > button{flex:1;padding-inline:8px}
+  .voice-mode{width:100%}
+  .voice-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .voice-choices label{padding-inline:6px;min-width:0}
+  .voice-choices input{flex:none;margin-inline:2px}
+  .game{grid-template-columns:minmax(0,1fr);gap:10px}
+  .panel{padding:0}
+  .home-copy{padding:14px}
+  .home .picture img{height:clamp(230px,60vw,320px)}
+  .room-grid strong{font-size:clamp(1rem,4vw,1.3rem)}
+  .room-grid strong,.room-grid small{margin-inline:6px}
+  .room-grid{gap:6px}
+  .options{grid-template-columns:1fr}
+  .options button[data-answer]{overflow-wrap:normal}
+  .option-row .hear-word{min-inline-size:48px}
+  .actions .primary{width:100%}
+  .sceneTag{left:8px;bottom:8px;max-width:calc(100% - 16px);padding:5px 8px}
+  .bank{grid-template-columns:1fr}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:570px) and (max-width:950px) {
+  .game{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .prompt{margin-block:8px}
+  .guide{margin-block:8px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<button id="back" hidden>← В прихожую</button>
+<button id="dictionaryButton" hidden>Словарик</button>
+<fieldset class="voice-mode">
+  <legend>Снеговик будет говорить?</legend>
+  <div class="voice-choices">
+    <label><input type="radio" name="snowmanVoice" value="on"> <span>🔊 С голосом</span></label>
+    <label><input type="radio" name="snowmanVoice" value="off" checked> <span>🔇 Без голоса</span></label>
+  </div>
+</fieldset>
+</header>
+<section class="home" id="home">
+<div class="picture">
+<img id="homePicture" alt="Заснеженный дом Зимы" width="768" height="512">
+<div class="home-copy">
+<h1>В гостях у Зимы</h1>
+<p id="welcome">Выбери дверь. В каждой комнате Зима приготовила поручение.</p>
+</div></div>
+<p class="postcard" id="postcard" hidden></p>
+<nav class="room-grid" id="doors" aria-label="Комнаты Зимы"></nav>
+</section>
+<section class="game" id="game" hidden>
+<figure class="picture" style="margin:0">
+<img id="scenePicture" alt="" width="768" height="512">
+<span class="direction-mark" id="directionMark" aria-hidden="true" hidden></span><figcaption class="sceneTag" id="sceneTag"></figcaption>
+</figure>
+<div class="panel">
+<p class="progress" id="progress"></p>
+<h2 id="roomTitle" tabindex="-1"></h2>
+<p class="prompt" id="prompt"></p>
+<aside class="guide" id="guide" aria-label="Снеговик">
+  <img id="snowmanPortrait" alt="" width="80" height="80">
+  <div class="guide-body">
+    <strong>Снеговик</strong>
+    <div class="guide-actions">
+      <button id="listen" type="button">🔊 Повторить</button>
+      <button id="listenOptions" type="button">♫ Варианты</button>
+    </div>
+  </div>
+</aside>
+
+<div class="options" id="options" role="group" aria-label="Варианты ответа"></div>
+<div class="actions">
+
+<button class="primary" id="next" hidden>Дальше →</button>
+</div>
+<p class="feedback" id="feedback" aria-live="polite"></p>
+</div>
+</section>
+<details id="dictionary">
+<summary>Открыть словарик</summary>
+<div class="bank" id="bank"></div>
+</details>
+</main>
+<script>
+const rooms = [{"id": "dec", "month": "Декабрь", "title": "Украшаем ёлку", "tasks": [{"id": "big", "prompt": "Как ещё ска-зать «боль-шой»?", "options": ["красивый", "огромный", "маленький"], "syllables": ["кра-си-вый", "о-гром-ный", "ма-лень-кий"], "answer": "огромный", "pair": "Боль-шой — о-гром-ный", "kind": "синонимы", "label": "Боль-шой шар", "scene": "О-гром-ный шар"}, {"id": "size", "prompt": "Как ска-зать на-о-бо-рот?", "options": ["круглый", "маленький", "огромный"], "syllables": ["круг-лый", "ма-лень-кий", "о-гром-ный"], "answer": "маленький", "pair": "Боль-шой — ма-лень-кий", "kind": "антонимы", "label": "Боль-шой шар", "scene": "Ма-лень-кий шар", "reveal": "small"}, {"id": "ribbon", "prompt": "Лента длинная. А как сказать наоборот?", "options": ["короткая", "широкая", "красная"], "answer": "короткая", "pair": "Длинный — короткий", "kind": "антонимы", "label": "Длинная лента", "scene": "Короткая лента", "reveal": "short"}, {"id": "tall", "prompt": "Ёлка высокая. Как сказать наоборот?", "options": ["пушистая", "низкая", "зелёная"], "answer": "низкая", "pair": "Высокий — низкий", "kind": "антонимы", "label": "Высокая ёлка", "scene": "Низкая ёлка", "reveal": "lowtree"}, {"id": "soft", "prompt": "Пластилин мягкий. Как сказать наоборот?", "options": ["тёплый", "лиловый", "твёрдый"], "answer": "твёрдый", "pair": "Мягкий — твёрдый", "kind": "антонимы", "label": "Мягкий пластилин", "reveal": "hardclay", "scene": "Твёрдый пластилин"}, {"id": "new", "prompt": "Санки новые. Как сказать наоборот?", "options": ["старые", "красные", "быстрые"], "answer": "старые", "pair": "Новый — старый", "kind": "антонимы", "label": "Новые санки", "reveal": "oldsled", "scene": "Старые санки"}, {"id": "happy", "prompt": "Снеговик весёлый. Как ещё сказать?", "options": ["грустный", "белый", "радостный"], "answer": "радостный", "pair": "Весёлый — радостный", "kind": "синонимы", "label": "Весёлый Снеговик", "scene": "Радостный Снеговик"}, {"id": "day", "prompt": "Сейчас день. Как сказать наоборот?", "options": ["утро", "ночь", "зима"], "answer": "ночь", "pair": "День — ночь", "kind": "антонимы", "label": "День", "scene": "Ночь", "reveal": "night"}, {"id": "light", "prompt": "Шарф светлый. Как сказать наоборот?", "options": ["тёмный", "тёплый", "длинный"], "answer": "тёмный", "pair": "Светлый — тёмный", "kind": "антонимы", "label": "Светлый шарф", "scene": "Тёмный шарф", "reveal": "dark"}, {"id": "mood", "prompt": "Снеговик весёлый. Как сказать наоборот?", "options": ["снежный", "грустный", "белый"], "answer": "грустный", "pair": "Весёлый — грустный", "kind": "антонимы", "label": "Весёлый Снеговик", "scene": "Грустный Снеговик", "reveal": "sad"}]}, {"id": "jan", "month": "Январь", "title": "Зимнее радио", "tasks": [{"id": "storm", "prompt": "За окном метель. Как ещё сказать?", "options": ["мороз", "вьюга", "дождь"], "answer": "вьюга", "pair": "Метель — вьюга", "kind": "синонимы", "label": "За окном метель", "scene": "За окном вьюга"}, {"id": "sparkle", "prompt": "Снег начал блестеть. Как ещё сказать?", "options": ["таять", "падать", "сиять"], "answer": "сиять", "pair": "Блестеть — сиять", "kind": "синонимы", "label": "Снег блестит", "scene": "Снег сияет"}, {"id": "frost", "prompt": "Красивый узор. Как ещё сказать?", "options": ["прекрасный", "грустный", "тёмный"], "answer": "прекрасный", "pair": "Красивый — прекрасный", "kind": "синонимы", "label": "Красивый узор", "scene": "Прекрасный узор"}, {"id": "cold", "prompt": "День холодный. Как ещё сказать?", "options": ["морозный", "тёплый", "долгий"], "answer": "морозный", "pair": "Холодный — морозный", "kind": "синонимы", "label": "Холодный день", "scene": "Морозный день"}, {"id": "funny", "prompt": "Смешной Снеговик. Как ещё сказать?", "options": ["тихий", "забавный", "сонный"], "answer": "забавный", "pair": "Смешной — забавный", "kind": "синонимы", "label": "Смешной Снеговик", "scene": "Забавный Снеговик"}, {"id": "right", "prompt": "Правильный ответ. Как ещё сказать?", "options": ["длинный", "новый", "верный"], "answer": "верный", "pair": "Правильный — верный", "kind": "синонимы", "label": "Правильный ответ", "scene": "Верный ответ"}, {"id": "kids", "prompt": "Дети играют. Как ещё назвать детей?", "options": ["ребята", "игрушки", "птицы"], "answer": "ребята", "pair": "Дети — ребята", "kind": "синонимы", "label": "Дети играют", "scene": "Ребята играют"}, {"id": "well", "prompt": "Мы сделали это хорошо. Как ещё сказать?", "options": ["плохо", "славно", "тихо"], "answer": "славно", "pair": "Славно — хорошо", "kind": "синонимы", "label": "Хорошо поработали", "scene": "Славно поработали"}, {"id": "friend", "prompt": "Мой друг. Как ещё его назвать?", "options": ["незнакомец", "враг", "товарищ"], "answer": "товарищ", "pair": "Друг — товарищ", "kind": "синонимы", "label": "Мой друг", "scene": "Мой товарищ"}, {"id": "walk", "prompt": "Идти по снегу. Как ещё сказать?", "options": ["шагать", "спать", "стоять"], "answer": "шагать", "pair": "Идти — шагать", "kind": "синонимы", "label": "Идти по снегу", "scene": "Шагать по снегу"}, {"id": "work", "prompt": "Уборка снега — работа. Как ещё сказать?", "options": ["сон", "труд", "прогулка"], "answer": "труд", "pair": "Работа — труд", "kind": "синонимы", "label": "Работа", "scene": "Труд"}]}, {"id": "feb", "month": "Февраль", "title": "Следы на снегу", "tasks": [{"id": "deep", "prompt": "След глубокий. А как сказать наоборот?", "options": ["длинный", "мелкий", "белый"], "answer": "мелкий", "pair": "Глубокий — мелкий", "kind": "антонимы", "label": "Глубокий след", "scene": "Мелкий след", "reveal": "shallow"}, {"id": "wide", "prompt": "Тропинка широкая. А как сказать наоборот?", "options": ["узкая", "снежная", "длинная"], "answer": "узкая", "pair": "Широкий — узкий", "kind": "антонимы", "label": "Широкая тропинка", "scene": "Узкая тропинка", "reveal": "narrow"}, {"id": "far", "prompt": "Кормушка далеко. А как сказать наоборот?", "options": ["вверх", "слева", "близко"], "answer": "близко", "pair": "Далеко — близко", "kind": "антонимы", "label": "Кормушка далеко", "scene": "Кормушка близко", "reveal": "close"}, {"id": "fast", "prompt": "Заяц бежит быстро. Как сказать наоборот?", "options": ["медленно", "весело", "далеко"], "answer": "медленно", "pair": "Быстро — медленно", "kind": "антонимы", "label": "Заяц бежит быстро", "reveal": "slow", "scene": "Заяц идёт медленно"}, {"id": "loud", "prompt": "Звонок громкий. Как сказать наоборот?", "options": ["высокий", "весёлый", "тихий"], "answer": "тихий", "pair": "Громкий — тихий", "kind": "антонимы", "label": "Громкий звонок", "reveal": "quiet", "scene": "Тихий звонок"}, {"id": "wet", "prompt": "Варежка мокрая. Как сказать наоборот?", "options": ["сухая", "мягкая", "тёплая"], "answer": "сухая", "pair": "Мокрый — сухой", "kind": "антонимы", "label": "Мокрая варежка", "reveal": "dry", "scene": "Сухая варежка"}, {"id": "many", "prompt": "Семечек много. Как сказать наоборот?", "options": ["близко", "мало", "далеко"], "answer": "мало", "pair": "Много — мало", "kind": "антонимы", "label": "Семечек много", "reveal": "few", "scene": "Семечек мало"}, {"id": "clean", "prompt": "Конёк чистый. Как сказать наоборот?", "options": ["новый", "лёгкий", "грязный"], "answer": "грязный", "pair": "Чистый — грязный", "kind": "антонимы", "label": "Чистый конёк", "reveal": "dirty", "scene": "Грязный конёк"}, {"id": "up", "prompt": "Санки тянут вверх. Как сказать наоборот?", "options": ["вниз", "рядом", "вместе"], "answer": "вниз", "pair": "Вверх — вниз", "kind": "антонимы", "label": "Санки вверх", "scene": "Санки вниз", "reveal": "down"}, {"id": "weak", "prompt": "Ветер слабый. Как сказать наоборот?", "options": ["снежный", "сильный", "зимний"], "answer": "сильный", "pair": "Слабый — сильный", "kind": "антонимы", "label": "Слабый ветер", "scene": "Сильный ветер", "reveal": "strong"}, {"id": "cry", "prompt": "Снеговик плачет. Что наоборот?", "options": ["молчит", "говорит", "смеётся"], "answer": "смеётся", "pair": "Плакать — смеяться", "kind": "антонимы", "label": "Снеговик плачет", "scene": "Снеговик смеётся", "reveal": "laugh"}]}];
+const dictionaries = {"Синонимы": ["автомобиль, машина", "азбука, алфавит", "актёр, артист", "блестеть, сиять", "быстро, скоро", "весенний, вешний", "врач, доктор", "говорить, сказать", "голубой, лазурный", "гребёнка, расчёска", "грустный, печальный", "густой, частый", "дети, ребята", "дивный, чудный", "добрый, сердечный", "друг, товарищ", "думать, размышлять", "жаркий, горячий", "жёлтый, золотой", "задира, забияка", "ключ, родник", "красивый, прекрасный, привлекательный", "красный, алый, пурпурный, багряный", "ласковый, нежный", "метель, вьюга, пурга, буран", "мокрый, влажный, сырой", "половодье, разлив", "правильный, верный", "прилежный, усердный, старательный", "прозвище, кличка", "работа, труд", "синий, васильковый", "славно, хорошо", "смелый, храбрый, бесстрашный", "смешной, забавный", "угощать, потчевать", "учитель, педагог, преподаватель", "учтивый, уважительный", "холодный, морозный, студёный, ледяной", "чуткий, отзывчивый", "шалить, баловаться", "экзамен, испытание", "большой — огромный", "маленький — крошечный", "весёлый — радостный", "бежать — мчаться", "идти — шагать", "быстро — стремительно"], "Антонимы": ["белый — чёрный", "близкий — далёкий", "больной — здоровый", "большой — маленький", "быстро — медленно", "вежливый — грубый", "весело — грустно", "война — мир", "высокий — низкий", "глубокий — мелкий", "глухой — звонкий", "говорить — молчать", "горячий — холодный", "громкий — тихий", "густой — редкий", "длинный — короткий", "добрый — злой", "жара — мороз", "завтра — сегодня", "загадка — отгадка", "ласковый — грубый", "ленивый — прилежный", "лето — зима", "ложь — правда", "лёгкий — тяжёлый", "маленький — большой", "мириться — ссориться", "много — мало", "мокрый — сухой", "мягкий — твёрдый", "начинать — кончать", "новый — старый", "осенний — весенний", "острый — тупой", "пасмурный — ясный", "плакать — смеяться", "плохо — хорошо", "робкий — смелый", "север — юг", "слабый — сильный", "смелый — трусливый", "старый — молодой", "хвалить — бранить", "чистый — грязный", "широкий — узкий", "шум — тишина", "щедрый — скупой", "ясный — пасмурный", "день — ночь", "светлый — тёмный", "вверх — вниз", "далеко — близко", "весёлый — грустный"]};
+const pictures = {"home": "assets/home.webp", "big": "assets/big.webp", "size": "assets/size.webp", "ribbon": "assets/ribbon.webp", "storm": "assets/storm.webp", "sparkle": "assets/sparkle.webp", "frost": "assets/frost.webp", "deep": "assets/deep.webp", "wide": "assets/wide.webp", "far": "assets/far.webp", "short": "assets/short.webp", "small": "assets/small.webp", "shallow": "assets/shallow.webp", "narrow": "assets/narrow.webp", "close": "assets/close.webp", "tall": "assets/tall.webp", "soft": "assets/soft.webp", "new": "assets/new.webp", "happy": "assets/happy.webp", "cold": "assets/cold.webp", "funny": "assets/funny.webp", "right": "assets/right.webp", "kids": "assets/kids.webp", "fast": "assets/fast.webp", "loud": "assets/loud.webp", "wet": "assets/wet.webp", "many": "assets/many.webp", "clean": "assets/clean.webp", "well": "assets/well.webp", "snowman": "assets/snowman.webp", "lowtree": "assets/lowtree.webp", "oldsled": "assets/oldsled.webp", "slow": "assets/slow.webp", "quiet": "assets/quiet.webp", "dry": "assets/dry.webp", "few": "assets/few.webp", "dirty": "assets/dirty.webp", "hardclay": "assets/hardclay.webp", "day": "assets/day.webp", "night": "assets/night.webp", "light": "assets/light.webp", "dark": "assets/dark.webp", "mood": "assets/mood.webp", "sad": "assets/sad.webp", "friend": "assets/friend.webp", "walk": "assets/walk.webp", "strong": "assets/strong.webp", "cry": "assets/cry.webp", "laugh": "assets/laugh.webp", "work": "assets/work.webp", "up": "assets/up.webp", "down": "assets/down.webp", "weak": "assets/weak.webp"};
+const recordings = {"big": ["assets/big-0.mp3", "assets/big-1.mp3", "assets/big-2.mp3"], "clean": ["assets/clean-0.mp3", "assets/clean-1.mp3", "assets/clean-2.mp3"], "cold": ["assets/cold-0.mp3", "assets/cold-1.mp3", "assets/cold-2.mp3"], "cry": ["assets/cry-0.mp3", "assets/cry-1.mp3", "assets/cry-2.mp3"], "day": ["assets/day-0.mp3", "assets/day-1.mp3", "assets/day-2.mp3"], "deep": ["assets/deep-0.mp3", "assets/deep-1.mp3", "assets/deep-2.mp3"], "far": ["assets/far-0.mp3", "assets/far-1.mp3", "assets/far-2.mp3"], "fast": ["assets/fast-0.mp3", "assets/fast-1.mp3", "assets/fast-2.mp3"], "friend": ["assets/friend-0.mp3", "assets/friend-1.mp3", "assets/friend-2.mp3"], "frost": ["assets/frost-0.mp3", "assets/frost-1.mp3", "assets/frost-2.mp3"], "funny": ["assets/funny-0.mp3", "assets/funny-1.mp3", "assets/funny-2.mp3"], "happy": ["assets/happy-0.mp3", "assets/happy-1.mp3", "assets/happy-2.mp3"], "kids": ["assets/kids-0.mp3", "assets/kids-1.mp3", "assets/kids-2.mp3"], "light": ["assets/light-0.mp3", "assets/light-1.mp3", "assets/light-2.mp3"], "loud": ["assets/loud-0.mp3", "assets/loud-1.mp3", "assets/loud-2.mp3"], "many": ["assets/many-0.mp3", "assets/many-1.mp3", "assets/many-2.mp3"], "mood": ["assets/mood-0.mp3", "assets/mood-1.mp3", "assets/mood-2.mp3"], "new": ["assets/new-0.mp3", "assets/new-1.mp3", "assets/new-2.mp3"], "ribbon": ["assets/ribbon-0.mp3", "assets/ribbon-1.mp3", "assets/ribbon-2.mp3"], "right": ["assets/right-0.mp3", "assets/right-1.mp3", "assets/right-2.mp3"], "size": ["assets/size-0.mp3", "assets/size-1.mp3", "assets/size-2.mp3"], "soft": ["assets/soft-0.mp3", "assets/soft-1.mp3", "assets/soft-2.mp3"], "sparkle": ["assets/sparkle-0.mp3", "assets/sparkle-1.mp3", "assets/sparkle-2.mp3"], "storm": ["assets/storm-0.mp3", "assets/storm-1.mp3", "assets/storm-2.mp3"], "tall": ["assets/tall-0.mp3", "assets/tall-1.mp3", "assets/tall-2.mp3"], "up": ["assets/up-0.mp3", "assets/up-1.mp3", "assets/up-2.mp3"], "walk": ["assets/walk-0.mp3", "assets/walk-1.mp3", "assets/walk-2.mp3"], "weak": ["assets/weak-0.mp3", "assets/weak-1.mp3", "assets/weak-2.mp3"], "well": ["assets/well-0.mp3", "assets/well-1.mp3", "assets/well-2.mp3"], "wet": ["assets/wet-0.mp3", "assets/wet-1.mp3", "assets/wet-2.mp3"], "wide": ["assets/wide-0.mp3", "assets/wide-1.mp3", "assets/wide-2.mp3"], "work": ["assets/work-0.mp3", "assets/work-1.mp3", "assets/work-2.mp3"]};
+
+const spokenOptions = {"красивый": "assets/option-0.mp3", "огромный": "assets/option-1.mp3", "маленький": "assets/option-2.mp3", "круглый": "assets/option-3.mp3", "короткая": "assets/option-4.mp3", "широкая": "assets/option-5.mp3", "красная": "assets/option-6.mp3", "пушистая": "assets/option-7.mp3", "низкая": "assets/option-8.mp3", "зелёная": "assets/option-9.mp3", "тёплый": "assets/option-10.mp3", "лиловый": "assets/option-11.mp3", "твёрдый": "assets/option-12.mp3", "старые": "assets/option-13.mp3", "красные": "assets/option-14.mp3", "быстрые": "assets/option-15.mp3", "грустный": "assets/option-16.mp3", "белый": "assets/option-17.mp3", "радостный": "assets/option-18.mp3", "утро": "assets/option-19.mp3", "ночь": "assets/option-20.mp3", "зима": "assets/option-21.mp3", "тёмный": "assets/option-22.mp3", "длинный": "assets/option-23.mp3", "снежный": "assets/option-24.mp3", "мороз": "assets/option-25.mp3", "вьюга": "assets/option-26.mp3", "дождь": "assets/option-27.mp3", "таять": "assets/option-28.mp3", "падать": "assets/option-29.mp3", "сиять": "assets/option-30.mp3", "прекрасный": "assets/option-31.mp3", "морозный": "assets/option-32.mp3", "долгий": "assets/option-33.mp3", "тихий": "assets/option-34.mp3", "забавный": "assets/option-35.mp3", "сонный": "assets/option-36.mp3", "новый": "assets/option-37.mp3", "верный": "assets/option-38.mp3", "ребята": "assets/option-39.mp3", "игрушки": "assets/option-40.mp3", "птицы": "assets/option-41.mp3", "плохо": "assets/option-42.mp3", "славно": "assets/option-43.mp3", "тихо": "assets/option-44.mp3", "незнакомец": "assets/option-45.mp3", "враг": "assets/option-46.mp3", "товарищ": "assets/option-47.mp3", "шагать": "assets/option-48.mp3", "спать": "assets/option-49.mp3", "стоять": "assets/option-50.mp3", "сон": "assets/option-51.mp3", "труд": "assets/option-52.mp3", "прогулка": "assets/option-53.mp3", "мелкий": "assets/option-54.mp3", "узкая": "assets/option-55.mp3", "снежная": "assets/option-56.mp3", "длинная": "assets/option-57.mp3", "вверх": "assets/option-58.mp3", "слева": "assets/option-59.mp3", "близко": "assets/option-60.mp3", "медленно": "assets/option-61.mp3", "весело": "assets/option-62.mp3", "далеко": "assets/option-63.mp3", "высокий": "assets/option-64.mp3", "весёлый": "assets/option-65.mp3", "сухая": "assets/option-66.mp3", "мягкая": "assets/option-67.mp3", "тёплая": "assets/option-68.mp3", "мало": "assets/option-69.mp3", "лёгкий": "assets/option-70.mp3", "грязный": "assets/option-71.mp3", "вниз": "assets/option-72.mp3", "рядом": "assets/option-73.mp3", "вместе": "assets/option-74.mp3", "сильный": "assets/option-75.mp3", "зимний": "assets/option-76.mp3", "молчит": "assets/option-77.mp3", "говорит": "assets/option-78.mp3", "смеётся": "assets/option-79.mp3"};
+
+const byId = id => document.getElementById(id);
+const home = byId('home'), game = byId('game'), doors = byId('doors');
+const options = byId('options'), next = byId('next'), feedback = byId('feedback');
+const dictionary = byId('dictionary');
+const completed = new Set();
+const snowman = new Audio();
+const postcardSymbols = {dec:'🎄',jan:'❄️',feb:'🐾'};
+const roomPictures = {dec:'ribbon',jan:'storm',feb:'far'};
+let room;
+let step;
+let response;
+let speechQueue = [];
+let speechRevision = 0;
+let speechTimer;
+const voiceChoices = document.querySelectorAll('input[name=snowmanVoice]');
+const voiceKey = 'winter-snowman-voice';
+let voiceEnabled = false;
+try { voiceEnabled = localStorage.getItem(voiceKey) === 'on'; } catch {}
+const questionPause = 1200;
+const phrasePause = 950;
+
+function updateVoiceControls() {
+  for (const choice of voiceChoices) choice.checked = (choice.value === 'on') === voiceEnabled;
+  for (const control of guide.querySelectorAll('button')) control.disabled = !voiceEnabled;
+  for (const control of options.querySelectorAll('.hear-word')) control.disabled = !voiceEnabled;
+}
+for (const choice of voiceChoices) choice.addEventListener('change', () => {
+  voiceEnabled = choice.value === 'on';
+  if (!voiceEnabled) stopSpeech();
+  try { localStorage.setItem(voiceKey,voiceEnabled ? 'on' : 'off'); } catch {}
+  updateVoiceControls();
+});
+const guide = byId('guide');
+const task = () => room.tasks[step];
+
+function stopSpeech() {
+  speechRevision++;
+  clearTimeout(speechTimer);
+  speechQueue = [];
+  snowman.pause();
+  delete guide.dataset.speaking;
+  for (const row of options.children) delete row.dataset.reading;
+}
+function playNext() {
+  for (const row of options.children) delete row.dataset.reading;
+  const entry = speechQueue.shift();
+  if (!entry) {
+    delete guide.dataset.speaking;
+    return;
+  }
+  if (entry.row) entry.row.dataset.reading = '';
+  snowman.src = entry.src;
+  snowman.playbackRate = .88;
+  const revision = speechRevision;
+  snowman.play().catch(() => {
+    if (revision === speechRevision) stopSpeech();
+  });
+}
+function play(entries, delay = 0) {
+  stopSpeech();
+  if (!voiceEnabled) return;
+  speechQueue = entries;
+  if (delay) speechTimer = setTimeout(playNext,delay);
+  else playNext();
+}
+function optionEntries() {
+  return task().options.map((word,index) => ({src:spokenOptions[word],row:options.children[index]}));
+}
+function speak(withChoices = false) {
+  const entries = [{src:recordings[task().id][response]}];
+  if (withChoices) entries.push(...optionEntries());
+  play(entries,withChoices ? questionPause : 0);
+}
+snowman.addEventListener('ended', () => {
+  delete guide.dataset.speaking;
+  for (const row of options.children) delete row.dataset.reading;
+  if (voiceEnabled && speechQueue.length) speechTimer = setTimeout(playNext,phrasePause);
+});
+snowman.addEventListener('playing', () => { guide.dataset.speaking = ''; });
+snowman.addEventListener('error',stopSpeech);
+function showHome() {
+  stopSpeech();
+  home.hidden = false;
+  game.hidden = true;
+  byId('back').hidden = true;
+  byId('dictionaryButton').hidden = true;
+  byId('welcome').textContent = completed.size === rooms.length
+    ? 'Ты побывал во всех трёх комнатах! Ёлка наряжена, прогноз записан, кормушка найдена.'
+    : 'Выбери дверь. В каждой комнате Зима приготовила поручение.';
+  const postcard = byId('postcard');
+  postcard.hidden = completed.size === 0;
+  postcard.textContent = 'Открытка Зимы  ' + rooms.filter(entrance => completed.has(entrance.id))
+    .map(entrance => postcardSymbols[entrance.id]).join('  ');
+  doors.replaceChildren();
+  for (const entrance of rooms) {
+    const button = document.createElement('button');
+    const preview = document.createElement('img');
+    preview.src = pictures[roomPictures[entrance.id]];
+    preview.alt = '';
+    const name = document.createElement('strong');
+    const label = document.createElement('small');
+    name.textContent = entrance.month + (completed.has(entrance.id) ? ' ✓' : '');
+    label.textContent = entrance.title;
+    button.append(preview,name,label);
+    button.addEventListener('click', () => enter(entrance));
+    doors.append(button);
+  }
+}
+function enter(entrance) {
+  room = entrance;
+  step = 0;
+  home.hidden = true;
+  game.hidden = false;
+  dictionary.open = false;
+  byId('back').hidden = false;
+  byId('dictionaryButton').hidden = false;
+  byId('roomTitle').textContent = room.title;
+  renderTask();
+  byId('roomTitle').focus();
+}
+function showPicture(key, label) {
+  const picture = byId('scenePicture');
+  picture.src = pictures[key];
+  picture.alt = label;
+  const direction = byId('directionMark');
+  direction.hidden = key !== 'up' && key !== 'down';
+  direction.textContent = key === 'up' ? '↗' : key === 'down' ? '↙' : '';
+  byId('sceneTag').textContent = label;
+}
+function renderTask() {
+  const item = task();
+  response = 0;
+  next.hidden = true;
+  feedback.textContent = '';
+  byId('progress').textContent = room.month + ' · ' + (step + 1) + ' из ' + room.tasks.length;
+  byId('prompt').textContent = item.prompt;
+  showPicture(item.id,item.label);
+  options.replaceChildren();
+  item.options.forEach((word,index) => {
+    const row = document.createElement('div');
+    row.className = 'option-row';
+    const button = document.createElement('button');
+    button.dataset.answer = '';
+    button.textContent = item.syllables?.[index] ?? word;
+    if (item.syllables) button.setAttribute('aria-label',word);
+    button.setAttribute('aria-pressed','false');
+    button.addEventListener('click', () => choose(word,button));
+    const hear = document.createElement('button');
+    hear.className = 'hear-word';
+    hear.textContent = '🔊';
+    hear.setAttribute('aria-label','Прослушать слово «' + word + '»');
+    hear.addEventListener('click', () => play([{src:spokenOptions[word],row}]));
+    row.append(button,hear);
+    options.append(row);
+  });
+  updateVoiceControls();
+  speak(true);
+}
+function choose(word,button) {
+  const item = task();
+  for (const choice of options.querySelectorAll('[data-answer]')) choice.setAttribute('aria-pressed',String(choice === button));
+  if (word !== item.answer) {
+    response = 1;
+    feedback.textContent = item.kind === 'синонимы' ? 'Попробуй ещё. Найди близкое слово.' : 'Попробуй ещё. Как сказать наоборот?';
+    speak();
+    return;
+  }
+  response = 2;
+  showPicture(item.reveal || item.id,item.scene);
+  feedback.textContent = item.pair + '. Это ' + item.kind + '.';
+  for (const choice of options.querySelectorAll('[data-answer]')) choice.disabled = true;
+  next.hidden = false;
+  next.textContent = step === room.tasks.length - 1 ? 'В прихожую →' : 'Дальше →';
+  next.focus();
+  speak();
+}
+function returnHome() {
+  showHome();
+  doors.children[rooms.indexOf(room)].focus();
+}
+next.addEventListener('click', () => {
+  if (step === room.tasks.length - 1) {
+    completed.add(room.id);
+    returnHome();
+    return;
+  }
+  step++;
+  renderTask();
+  options.querySelector('[data-answer]').focus();
+});
+byId('listen').addEventListener('click', () => speak());
+byId('listenOptions').addEventListener('click', () => play(optionEntries()));
+byId('snowmanPortrait').src = pictures.snowman;
+updateVoiceControls();
+byId('back').addEventListener('click',returnHome);
+byId('dictionaryButton').addEventListener('click', () => {
+  dictionary.open = true;
+  dictionary.querySelector('summary').focus();
+});
+for (const [heading, rows] of Object.entries(dictionaries)) {
+  const block = document.createElement('section');
+  const title = document.createElement('h3');
+  const list = document.createElement('ul');
+  title.textContent = heading;
+  for (const row of rows) {
+    const li = document.createElement('li');
+    li.textContent = row;
+    list.append(li);
+  }
+  block.append(title,list);
+  byId('bank').append(block);
+}
+byId('homePicture').src = pictures.home;
+showHome();
+</script>
+</body>
+</html>
